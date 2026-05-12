@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ร้านแนะนำ — Kanom Siam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .shops-main { padding: 80px 8% 120px; background: var(--cream); }
+
+    /* REGION TABS */
+    .region-tabs {
+      display: flex; gap: 10px; flex-wrap:wrap;
+      margin-bottom: 56px;
+    }
+    .region-tab {
+      padding: 10px 26px;
+      border-radius: 60px;
+      border: 1.5px solid rgba(201,146,42,.3);
+      background: transparent;
+      font-family:'Krub',sans-serif;
+      font-size:.78rem; font-weight:600; letter-spacing:.1em;
+      text-transform:uppercase; color:var(--brown-mid);
+      cursor:pointer; transition:all var(--transition);
+    }
+    .region-tab:hover, .region-tab.active {
+      background:var(--gold); border-color:var(--gold); color:#fff;
+    }
+
+    /* SHOP GRID */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 28px;
+      margin-bottom: 80px;
+    }
+    @media(max-width:900px){ .shop-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:560px){ .shop-grid { grid-template-columns:1fr; } }
+
+    .shop-card {
+      background:#fff;
+      border-radius:var(--radius-md);
+      overflow:hidden;
+      box-shadow:var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .shop-card:hover { transform:translateY(-10px); box-shadow:var(--shadow-lg); }
+
+    .shop-img-wrap { position:relative; overflow:hidden; }
+    .shop-img {
+      width:100%; height:220px; object-fit:cover;
+      transition:transform .6s ease;
+    }
+    .shop-card:hover .shop-img { transform:scale(1.06); }
+
+    .shop-badge {
+      position:absolute; top:14px; right:14px;
+      background:var(--gold); color:#fff;
+      font-family:'Krub',sans-serif;
+      font-size:.65rem; font-weight:700; letter-spacing:.15em;
+      text-transform:uppercase; padding:5px 14px; border-radius:99px;
+    }
+
+    .shop-body { padding:24px 24px 20px; }
+    .shop-region {
+      font-family:'Krub',sans-serif; font-size:.68rem;
+      font-weight:600; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--gold); margin-bottom:6px;
+    }
+    .shop-body h3 { font-family:'Playfair Display',serif; font-size:1.25rem; margin-bottom:8px; }
+    .shop-body p { font-size:.86rem; line-height:1.75; color:var(--brown-mid); margin-bottom:16px; }
+
+    .shop-meta {
+      display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;
+    }
+    .shop-meta-tag {
+      font-size:.68rem; font-weight:500; letter-spacing:.08em;
+      background:var(--light); color:var(--brown-mid);
+      padding:4px 10px; border-radius:99px;
+    }
+
+    .shop-footer {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 24px;
+      border-top:1px solid rgba(30,15,5,.05);
+    }
+    .shop-hours { font-size:.75rem; color:var(--brown-light); }
+    .shop-map-btn {
+      font-family:'Krub',sans-serif; font-size:.72rem; font-weight:600;
+      letter-spacing:.1em; text-transform:uppercase;
+      color:var(--gold); text-decoration:none;
+      border-bottom:1px solid var(--gold); padding-bottom:2px;
+      transition:color var(--transition);
+    }
+    .shop-map-btn:hover { color:var(--brown-dark); border-color:var(--brown-dark); }
+
+    /* STARS */
+    .stars { color:#f4b942; font-size:.85rem; letter-spacing:.02em; }
+
+    /* FEATURED BANNER */
+    .featured-banner {
+      background: var(--brown-dark);
+      border-radius: var(--radius-lg);
+      padding: 70px 60px;
+      display: grid;
+      grid-template-columns:1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+    @media(max-width:800px){ .featured-banner { grid-template-columns:1fr; gap:36px; padding:50px 36px; } }
+
+    .featured-banner .section-label { color:var(--gold-light); margin-bottom:12px; }
+    .featured-banner h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3vw,2.6rem); color:#fff; margin-bottom:18px; }
+    .featured-banner p { font-size:.95rem; color:rgba(255,255,255,.65); line-height:1.8; margin-bottom:28px; }
+
+    .featured-img {
+      border-radius:var(--radius-md);
+      width:100%; height:300px; object-fit:cover;
+      box-shadow:0 20px 50px rgba(0,0,0,.4);
+    }
+
+    /* MAP CTA */
+    .map-cta {
+      background:var(--light);
+      border-radius:var(--radius-lg);
+      padding:60px;
+      text-align:center;
+    }
+    .map-cta h3 { font-family:'Playfair Display',serif; font-size:2rem; margin-bottom:12px; }
+    .map-cta p { font-size:.95rem; color:var(--brown-mid); margin-bottom:28px; max-width:480px; margin-left:auto; margin-right:auto; }
+    .map-cta .btn-row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+     .logo-img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply;
+    }
+    .navbar .logo { display: flex !important; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+      <a href="index.html" class="logo">
+      <img src="logo.png" alt="Kanom Siam Logo" class="logo-img">
+      KANOM SIAM
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="desserts.html">ขนมไทย</a>
+      <a href="ingredients.html">วัตถุดิบ</a>
+      <a href="history.html">ประวัติ</a>
+      <a href="shops.html" class="active">ร้านแนะนำ</a>
+    </nav>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">หน้าหลัก</a>
+    <a href="desserts.html">ขนมไทย</a>
+    <a href="ingredients.html">วัตถุดิบ</a>
+    <a href="history.html">ประวัติ</a>
+    <a href="shops.html">ร้านแนะนำ</a>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-bg" style="background-image:url('แม่วารี.jpg')"></div>
+    <div class="page-header-content">
+      <div class="breadcrumb"><a href="index.html">หน้าหลัก</a> <span>›</span> ร้านแนะนำ</div>
+      <p class="eyebrow">Shop Recommendations</p>
+      <h1>ร้านขนมไทย<br><em style="color:var(--gold-light);font-style:italic">ที่ไม่ควรพลาด</em></h1>
+      <p>คัดสรรร้านขนมไทยชื่อดังทั่วประเทศ ทั้งดั้งเดิมและร่วมสมัย</p>
+    </div>
+  </div>
+
+  <main class="shops-main">
+
+    <!-- FEATURED -->
+    <div class="featured-banner reveal-item">
+      <div>
+        <span class="section-label">Editor's Pick</span>
+        <h2>แม่วารี<br>ตำนานข้าวเหนียวมะม่วง</h2>
+        <p>ร้านขนมไทยที่เป็นสัญลักษณ์ของกรุงเทพฯ มากกว่า 30 ปีที่ร้านแม่วารีได้รังสรรค์ข้าวเหนียวมะม่วงที่มีชื่อเสียงโด่งดังไปทั่วโลก</p>
+        <div class="stars">★★★★★</div>
+        <p style="margin-top:8px;font-size:.82rem;margin-bottom:20px">4.9 / 5 จากนักชิมทั่วโลก</p>
+        <a href="https://maps.google.com" target="_blank" class="btn-primary">ดูแผนที่</a>
+      </div>
+      <img src="แม่วารี.jpg" alt="Mae Varee" class="featured-img">
+    </div>
+
+    <!-- REGION FILTER -->
+    <div class="region-tabs">
+      <button class="region-tab active" data-region="all">ทั้งหมด</button>
+      <button class="region-tab" data-region="bangkok">กรุงเทพฯ</button>
+      <button class="region-tab" data-region="north">ภาคเหนือ</button>
+      <button class="region-tab" data-region="south">ภาคใต้</button>
+      <button class="region-tab" data-region="central">ภาคกลาง</button>
+      <button class="region-tab" data-region="modern">สมัยใหม่</button>
+    </div>
+
+    <!-- SHOP GRID -->
+    <div class="shop-grid" id="shopGrid">
+
+      <div class="shop-card reveal-item" data-region="bangkok">
+        <div class="shop-img-wrap">
+          <img src="แม่วารี.jpg" alt="Mae Varee" class="shop-img">
+          <span class="shop-badge">⭐ ยอดนิยม</span>
+        </div>
+        <div class="shop-body">
+          <p class="shop-region">📍 กรุงเทพฯ — ทองหล่อ</p>
+          <h3>ร้านแม่วารี</h3>
+          <p>ตำนานข้าวเหนียวมะม่วงมากกว่า 30 ปี ใช้มะม่วงน้ำดอกไม้สีทองคัดพิเศษ กะทิสดคั้นรายวัน</p>
+          <div class="shop-meta">
+            <span class="shop-meta-tag">ข้าวเหนียวมะม่วง</span>
+            <span class="shop-meta-tag">กะทิสด</span>
+          </div>
+          <div class="stars">★★★★★</div>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-hours">🕐 08:00–22:00</span>
+          <a href="https://maps.google.com" target="_blank" class="shop-map-btn">แผนที่ →</a>
+        </div>
+      </div>
+
+      <div class="shop-card reveal-item" data-region="modern">
+        <div class="shop-img-wrap">
+          <img src="After You Dessert Café.jpg" alt="After You" class="shop-img">
+          <span class="shop-badge">✨ ทันสมัย</span>
+        </div>
+        <div class="shop-body">
+          <p class="shop-region">📍 กรุงเทพฯ — หลายสาขา</p>
+          <h3>After You Dessert Café</h3>
+          <p>คาเฟ่ขนมไทยร่วมสมัยที่ผสมผสานความดั้งเดิมกับความทันสมัยได้อย่างลงตัว บรรยากาศสวยงาม</p>
+          <div class="shop-meta">
+            <span class="shop-meta-tag">ชิบูยะฮันนี่โทสต์</span>
+            <span class="shop-meta-tag">ขนมไทยฟิวชัน</span>
+          </div>
+          <div class="stars">★★★★☆</div>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-hours">🕐 10:00–22:00</span>
+          <a href="https://maps.google.com" target="_blank" class="shop-map-btn">แผนที่ →</a>
+        </div>
+      </div>
+
+      <div class="shop-card reveal-item" data-region="central">
+        <div class="shop-img-wrap">
+          <img src="บ้านขนมไทย อยุธยา.jpg" alt="Mont Nomsod" class="shop-img">
+          <span class="shop-badge">🏛 โบราณ</span>
+        </div>
+        <div class="shop-body">
+          <p class="shop-region">📍 ภาคกลาง — อยุธยา</p>
+          <h3>บ้านข้าวหนม อยุธยา</h3>
+          <p>ร้านขนมไทยดั้งเดิมในบรรยากาศย้อนยุค ใกล้วัดประวัติศาสตร์ ขนมทุกชนิดทำตามสูตรโบราณ</p>
+          <div class="shop-meta">
+            <span class="shop-meta-tag">ขนมโบราณ</span>
+            <span class="shop-meta-tag">บรรยากาศดี</span>
+          </div>
+          <div class="stars">★★★★★</div>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-hours">🕐 09:00–17:00</span>
+          <a href="https://maps.google.com" target="_blank" class="shop-map-btn">แผนที่ →</a>
+        </div>
+      </div>
+
+      <div class="shop-card reveal-item" data-region="north">
+        <div class="shop-img-wrap">
+          <img src="ขนมไทยเหนือ นิมมาน.jpg" alt="เชียงใหม่" class="shop-img">
+          <span class="shop-badge">🌿 เหนือ</span>
+        </div>
+        <div class="shop-body">
+          <p class="shop-region">📍 ภาคเหนือ — เชียงใหม่</p>
+          <h3>ขนมไทยเหนือ นิมมาน</h3>
+          <p>ขนมพื้นเมืองภาคเหนือที่หาทานได้ยาก ทั้งข้าวแต๋น ขนมปาด ขนมจ๊อก ในบรรยากาศล้านนา</p>
+          <div class="shop-meta">
+            <span class="shop-meta-tag">ขนมเหนือ</span>
+            <span class="shop-meta-tag">ล้านนา</span>
+          </div>
+          <div class="stars">★★★★☆</div>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-hours">🕐 08:00–20:00</span>
+          <a href="https://maps.google.com" target="_blank" class="shop-map-btn">แผนที่ →</a>
+        </div>
+      </div>
+
+      <div class="shop-card reveal-item" data-region="south">
+        <div class="shop-img-wrap">
+          <img src="ภูเก็ต.jpg" alt="ภาคใต้" class="shop-img">
+          <span class="shop-badge">🌊 ใต้</span>
+        </div>
+        <div class="shop-body">
+          <p class="shop-region">📍 ภาคใต้ — ภูเก็ต</p>
+          <h3>ขนมไทยภูเก็ต</h3>
+          <p>ขนมไทยพื้นเมืองภาคใต้ที่มีเอกลักษณ์เฉพาะตัว ทั้งโอ-อ่าว ขนมกุยช่าย และขนมจีบภาคใต้</p>
+          <div class="shop-meta">
+            <span class="shop-meta-tag">ขนมใต้</span>
+            <span class="shop-meta-tag">ริมทะเล</span>
+          </div>
+          <div class="stars">★★★★★</div>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-hours">🕐 07:00–19:00</span>
+          <a href="https://maps.google.com" target="_blank" class="shop-map-btn">แผนที่ →</a>
+        </div>
+      </div>
+
+      <div class="shop-card reveal-item" data-region="modern">
+        <div class="shop-img-wrap">
+          <img src="Kanom Modern.jpg" alt="ร้านสมัยใหม่" class="shop-img">
+          <span class="shop-badge">🎨 New</span>
+        </div>
+        <div class="shop-body">
+          <p class="shop-region">📍 กรุงเทพฯ — สยาม</p>
+          <h3>Kanom Modern</h3>
+          <p>ร้านแนวใหม่ที่ยกขนมไทยสู่ระดับ fine dessert ขนมแต่ละชิ้นทำด้วยความใส่ใจและวัตถุดิบพรีเมียม</p>
+          <div class="shop-meta">
+            <span class="shop-meta-tag">Fine Dessert</span>
+            <span class="shop-meta-tag">ถ่ายรูปสวย</span>
+          </div>
+          <div class="stars">★★★★☆</div>
+        </div>
+        <div class="shop-footer">
+          <span class="shop-hours">🕐 11:00–21:00</span>
+          <a href="https://maps.google.com" target="_blank" class="shop-map-btn">แผนที่ →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MAP CTA -->
+    <div class="map-cta reveal-item">
+      <h3>ค้นหาร้านใกล้คุณ</h3>
+      <p>ใช้แผนที่เพื่อค้นหาร้านขนมไทยที่ดีที่สุดในพื้นที่ของคุณ</p>
+      <div class="btn-row">
+        <a href="https://www.google.com/maps/search/ขนมไทย" target="_blank" class="btn-primary">เปิด Google Maps</a>
+        <a href="contact.html" class="btn-outline-dark">แนะนำร้าน</a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">KANOM SIAM</div>
+        <p>แนะนำร้านขนมไทยที่ดีที่สุด</p>
+      </div>
+      <div class="footer-links-group">
+        <h4>สำรวจ</h4>
+        <a href="desserts.html">ขนมไทย</a>
+        <a href="ingredients.html">วัตถุดิบ</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="shops.html">ร้านแนะนำ</a>
+      </div>
+      <div class="footer-links-group">
+        <h4>เพิ่มเติม</h4>
+        <a href="contact.html">ติดต่อ</a>
+        <a href="tel:+66812345678"> 080-030-0670</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Kanom Siam. All Rights Reserved.</p></div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    document.querySelectorAll('.region-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.region-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const r = tab.dataset.region;
+        document.querySelectorAll('.shop-card').forEach(card => {
+          card.style.display = (r === 'all' || card.dataset.region === r) ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

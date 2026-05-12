@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ประวัติขนมไทย — Kanom Siam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .history-main { background: var(--cream); }
+
+    /* TIMELINE */
+    .timeline-section {
+      padding: 90px 8% 80px;
+    }
+    .timeline-header { text-align:center; margin-bottom:80px; }
+    .timeline-header .section-label { display:block; text-align:center; }
+
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold) 10%, var(--gold) 90%, transparent);
+      transform: translateX(-50%);
+    }
+    @media(max-width:700px){
+      .timeline::before { left: 24px; }
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      gap: 0;
+      margin-bottom: 64px;
+      align-items: center;
+    }
+    @media(max-width:700px){
+      .tl-item { grid-template-columns: 60px 1fr; }
+      .tl-left { display: none; }
+      .tl-right { display: block !important; }
+    }
+
+    .tl-left { text-align: right; padding-right: 40px; }
+    .tl-right { text-align: left; padding-left: 40px; }
+    .tl-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tl-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--cream);
+      box-shadow: 0 0 0 3px var(--gold);
+      flex-shrink: 0;
+    }
+
+    .tl-era {
+      font-family: 'Krub', sans-serif;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .tl-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition);
+    }
+    .tl-card:hover { box-shadow: var(--shadow-md); }
+    .tl-card h3 { font-family:'Playfair Display',serif; font-size:1.25rem; margin-bottom:10px; }
+    .tl-card p { font-size:.88rem; line-height:1.8; color:var(--brown-mid); }
+
+    /* only right-side items for odd, left for even */
+    .tl-item:nth-child(even) .tl-left { order:1; }
+    .tl-item:nth-child(even) .tl-center { order:2; }
+    .tl-item:nth-child(even) .tl-right { order:3; }
+
+    /* INFLUENCE SECTION */
+    .influence-section {
+      padding: 80px 8%;
+      background: var(--light);
+    }
+    .influence-header { text-align:center; margin-bottom:60px; }
+
+    .influence-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 24px;
+    }
+    @media(max-width:800px){ .influence-grid { grid-template-columns:1fr 1fr; } }
+    @media(max-width:520px){ .influence-grid { grid-template-columns:1fr; } }
+
+    .inf-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 36px 28px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition);
+    }
+    .inf-card:hover { transform: translateY(-6px); }
+    .inf-flag { font-size: 2.2rem; margin-bottom: 16px; }
+    .inf-card h3 { font-family:'Playfair Display',serif; font-size:1.15rem; margin-bottom:10px; }
+    .inf-card p { font-size:.86rem; line-height:1.75; color:var(--brown-mid); }
+
+    /* DID YOU KNOW */
+    .facts-section {
+      padding: 80px 8%;
+      background: var(--brown-dark);
+    }
+    .facts-header { text-align:center; margin-bottom:56px; }
+    .facts-header .section-label { color:var(--gold-light); }
+    .facts-header h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3vw,2.8rem); color:#fff; }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 20px;
+    }
+    @media(max-width:600px){ .facts-grid { grid-template-columns:1fr; } }
+
+    .fact-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius-md);
+      padding: 32px;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .fact-card:hover { background: rgba(201,146,42,.12); border-color: rgba(201,146,42,.35); }
+    .fact-q {
+      font-family: 'Krub', sans-serif;
+      font-size: .72rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase;
+      color: var(--gold-light); margin-bottom:10px;
+    }
+    .fact-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; color: rgba(255,255,255,.85); line-height:1.6;
+    }
+    .fact-reveal {
+      font-size:.88rem; color:rgba(255,255,255,.55); line-height:1.7;
+      margin-top:12px; display:none;
+    }
+    .fact-card.open .fact-reveal { display:block; }
+    .fact-card.open { background: rgba(201,146,42,.15); border-color: var(--gold); }
+
+    /* SOFT POWER */
+    .softpower-section {
+      padding: 90px 8%;
+      display: grid;
+      grid-template-columns:1fr 1fr;
+      gap: 70px;
+      align-items:center;
+    }
+    @media(max-width:800px){ .softpower-section { grid-template-columns:1fr; gap:40px; } }
+    .sp-img { border-radius:var(--radius-lg); width:100%; box-shadow:var(--shadow-lg); }
+    .sp-text .section-label { margin-bottom:16px; }
+    .sp-text h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3vw,2.8rem); margin-bottom:20px; }
+    .sp-text p { font-size:.95rem; line-height:1.85; color:var(--brown-mid); margin-bottom:16px; }
+
+     .logo-img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply;
+    }
+    .navbar .logo { display: flex !important; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+   <a href="index.html" class="logo">
+      <img src="logo.png" alt="Kanom Siam Logo" class="logo-img">
+      KANOM SIAM
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="desserts.html">ขนมไทย</a>
+      <a href="ingredients.html">วัตถุดิบ</a>
+      <a href="history.html" class="active">ประวัติ</a>
+      <a href="shops.html">ร้านแนะนำ</a>
+    </nav>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">หน้าหลัก</a>
+    <a href="desserts.html">ขนมไทย</a>
+    <a href="ingredients.html">วัตถุดิบ</a>
+    <a href="history.html">ประวัติ</a>
+    <a href="shops.html">ร้านแนะนำ</a>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-bg" style="background-image:url('ประวัติศาสตร์.jpg')"></div>
+    <div class="page-header-content">
+      <div class="breadcrumb"><a href="index.html">หน้าหลัก</a> <span>›</span> ประวัติ</div>
+      <p class="eyebrow">Heritage & History</p>
+      <h1>ประวัติศาสตร์<br><em style="color:var(--gold-light);font-style:italic">ขนมไทย</em></h1>
+      <p>700 ปีแห่งภูมิปัญญา วัฒนธรรม และรสชาติที่สืบทอดมาถึงปัจจุบัน</p>
+    </div>
+  </div>
+
+  <main class="history-main">
+
+    <!-- TIMELINE -->
+    <section class="timeline-section">
+      <div class="timeline-header">
+        <span class="section-label">Timeline of Thai Sweets</span>
+        <h2 class="section-title">เส้นทางแห่งเวลา</h2>
+        <div class="divider-gold center"></div>
+      </div>
+
+      <div class="timeline">
+
+        <div class="tl-item reveal-item">
+          <div class="tl-left">
+            <div class="tl-era">สมัยสุโขทัย</div>
+            <div class="tl-card">
+              <h3>ยุคเริ่มต้น (พ.ศ. 1792)</h3>
+              <p>ขนมไทยเริ่มปรากฏในบันทึกประวัติศาสตร์สมัยสุโขทัย ส่วนใหญ่ใช้ข้าว มะพร้าว และน้ำตาลโตนดเป็นวัตถุดิบหลัก</p>
+            </div>
+          </div>
+          <div class="tl-center"><div class="tl-dot"></div></div>
+          <div class="tl-right"></div>
+        </div>
+
+        <div class="tl-item reveal-item">
+          <div class="tl-left"></div>
+          <div class="tl-center"><div class="tl-dot"></div></div>
+          <div class="tl-right">
+            <div class="tl-era">สมัยอยุธยา</div>
+            <div class="tl-card">
+              <h3>รุ่งเรืองสูงสุด (พ.ศ. 1893–2310)</h3>
+              <p>อยุธยาเป็นยุคทองของขนมไทย มีการค้าขายกับต่างชาติ ทำให้รับอิทธิพลขนมจากโปรตุเกส ญี่ปุ่น และจีน</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item reveal-item">
+          <div class="tl-left">
+            <div class="tl-era">ท้าวทองกีบม้า</div>
+            <div class="tl-card">
+              <h3>กำเนิดขนมทอง (พ.ศ. 2230)</h3>
+              <p>Maria Guyomar de Pinha หรือท้าวทองกีบม้า ชาวโปรตุเกส-ญี่ปุ่น นำสูตรขนมไข่มาดัดแปลง กำเนิด "ขนมทอง 5 อย่าง" ที่เป็นมงคลถึงปัจจุบัน</p>
+            </div>
+          </div>
+          <div class="tl-center"><div class="tl-dot"></div></div>
+          <div class="tl-right"></div>
+        </div>
+
+        <div class="tl-item reveal-item">
+          <div class="tl-left"></div>
+          <div class="tl-center"><div class="tl-dot"></div></div>
+          <div class="tl-right">
+            <div class="tl-era">รัตนโกสินทร์</div>
+            <div class="tl-card">
+              <h3>ขนมในราชสำนัก (พ.ศ. 2325)</h3>
+              <p>ขนมไทยได้รับการพัฒนาอย่างประณีตในราชสำนักกรุงเทพฯ มีการบันทึกสูตรอย่างเป็นระบบ และขนมกลายเป็นสัญลักษณ์ของวัฒนธรรมชั้นสูง</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item reveal-item">
+          <div class="tl-left">
+            <div class="tl-era">ยุคปัจจุบัน</div>
+            <div class="tl-card">
+              <h3>Thai Soft Power (พ.ศ. 2560–ปัจจุบัน)</h3>
+              <p>ขนมไทยกลายเป็นพลังซอฟต์เพาเวอร์ ข้าวเหนียวมะม่วงติดอันดับขนมดีที่สุดในโลก และขนมไทยได้รับการส่งเสริมในระดับสากล</p>
+            </div>
+          </div>
+          <div class="tl-center"><div class="tl-dot"></div></div>
+          <div class="tl-right"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- INFLUENCE -->
+    <section class="influence-section">
+      <div class="influence-header">
+        <span class="section-label">Cultural Exchange</span>
+        <h2 class="section-title">อิทธิพลจากต่างชาติ</h2>
+      </div>
+      <div class="influence-grid">
+        <div class="inf-card reveal-item">
+          <div class="inf-flag">🇵🇹</div>
+          <h3>โปรตุเกส</h3>
+          <p>ให้กำเนิดขนมไข่หวาน เช่น ทองหยิบ ฝอยทอง ทองเอก ที่ปัจจุบันถือเป็นขนมมงคลประจำชาติไทย</p>
+        </div>
+        <div class="inf-card reveal-item">
+          <div class="inf-flag">🇯🇵</div>
+          <h3>ญี่ปุ่น</h3>
+          <p>เทคนิคการทำขนมอย่างประณีตและการตกแต่งที่สวยงาม ส่งอิทธิพลต่อขนมชั้นสูงในราชสำนัก</p>
+        </div>
+        <div class="inf-card reveal-item">
+          <div class="inf-flag">🇨🇳</div>
+          <h3>จีน</h3>
+          <p>นำไส้ถั่ว งา และเทคนิคการห่อขนม มาผสมผสานกับวัฒนธรรมขนมไทย เช่น ขนมเปี๊ยะ</p>
+        </div>
+        <div class="inf-card reveal-item">
+          <div class="inf-flag">🇮🇳</div>
+          <h3>อินเดีย</h3>
+          <p>เครื่องเทศและกลิ่นหอมจากอินเดียผ่านการค้าโบราณ ส่งผลต่อน้ำอบไทยและเครื่องหอมในขนม</p>
+        </div>
+        <div class="inf-card reveal-item">
+          <div class="inf-flag">🇹🇭</div>
+          <h3>ภูมิปัญญาไทยแท้</h3>
+          <p>แม้รับอิทธิพลจากต่างชาติ แต่ขนมไทยได้ปรับดัดแปลงให้เป็นเอกลักษณ์ไทยแท้ด้วยวัตถุดิบและรสชาติท้องถิ่น</p>
+        </div>
+        <div class="inf-card reveal-item">
+          <div class="inf-flag">🌏</div>
+          <h3>ส่งออกสู่โลก</h3>
+          <p>ปัจจุบันขนมไทยเป็นที่รู้จักและนิยมทั่วโลก มีร้านขนมไทยในกว่า 50 ประเทศ</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACTS -->
+    <section class="facts-section">
+      <div class="facts-header">
+        <span class="section-label">Did You Know?</span>
+        <h2>เรื่องน่ารู้เกี่ยวกับขนมไทย</h2>
+        <p style="color:rgba(255,255,255,.5);font-size:.9rem;margin-top:12px">กดที่การ์ดเพื่อดูคำตอบ</p>
+      </div>
+      <div class="facts-grid">
+        <div class="fact-card reveal-item" onclick="this.classList.toggle('open')">
+          <p class="fact-q">คุณรู้ไหม?</p>
+          <p class="fact-text">ขนมไทยชนิดแรกที่มีบันทึกเป็นลายลักษณ์อักษรคืออะไร?</p>
+          <p class="fact-reveal">ขนมที่มีบันทึกเก่าแก่ที่สุดคือ "ข้าวเหนียวกวน" และ "ขนมต้ม" ที่ปรากฏในบันทึกสมัยสุโขทัย กว่า 700 ปีที่แล้ว</p>
+        </div>
+        <div class="fact-card reveal-item" onclick="this.classList.toggle('open')">
+          <p class="fact-q">คุณรู้ไหม?</p>
+          <p class="fact-text">ทำไมขนมทองถึงเป็นสีทอง?</p>
+          <p class="fact-reveal">สีทองของขนมทองมาจากไข่แดงล้วนๆ ไม่มีการเติมสีสังเคราะห์ ไข่แดงเป็ดที่ดีจะให้สีทองสดสวยงาม เป็นสัญลักษณ์แห่งความมั่งคั่งในวัฒนธรรมไทย</p>
+        </div>
+        <div class="fact-card reveal-item" onclick="this.classList.toggle('open')">
+          <p class="fact-q">คุณรู้ไหม?</p>
+          <p class="fact-text">ขนมไทยกี่ชนิดที่ได้รับการจดทะเบียนเป็นมรดกทางวัฒนธรรม?</p>
+          <p class="fact-reveal">กรมส่งเสริมวัฒนธรรมได้จดทะเบียนขนมไทยดั้งเดิมกว่า 50 ชนิดเป็นมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของชาติ</p>
+        </div>
+        <div class="fact-card reveal-item" onclick="this.classList.toggle('open')">
+          <p class="fact-q">คุณรู้ไหม?</p>
+          <p class="fact-text">ข้าวเหนียวมะม่วงมีชื่อเสียงระดับโลกได้อย่างไร?</p>
+          <p class="fact-reveal">ในปี 2023 ข้าวเหนียวมะม่วงได้รับการโหวตให้เป็นอันดับ 1 ของขนมหวานที่ดีที่สุดในโลกจาก TasteAtlas และมีผู้เสิร์ฟมากกว่า 5 ล้านจานต่อวันในไทย</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOFT POWER -->
+    <section class="softpower-section">
+      <img src="HISTORY.jpg" alt="Thai Soft Power" class="sp-img reveal-item">
+      <div class="sp-text reveal-item">
+        <span class="section-label">Thai Soft Power</span>
+        <h2 class="section-title">ขนมไทยบน<br>เวทีโลก</h2>
+        <div class="divider-gold"></div>
+        <p>รัฐบาลไทยได้ผลักดันขนมไทยเป็นส่วนหนึ่งของนโยบาย Soft Power ระดับชาติ โดยมุ่งหวังให้ขนมไทยเป็นเครื่องมือทางวัฒนธรรมในการสร้างภาพลักษณ์ที่ดีของประเทศไทยบนเวทีโลก</p>
+        <p>ปัจจุบันมีร้านอาหารและขนมไทยในกว่า 50 ประเทศ และตลาดขนมไทยส่งออกมีมูลค่ากว่า 5,000 ล้านบาทต่อปี</p>
+        <a href="shops.html" class="btn-primary">ดูร้านแนะนำ →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">KANOM SIAM</div>
+        <p>สืบสานมรดกทางวัฒนธรรมขนมไทย</p>
+      </div>
+      <div class="footer-links-group">
+        <h4>สำรวจ</h4>
+        <a href="desserts.html">ขนมไทย</a>
+        <a href="ingredients.html">วัตถุดิบ</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="shops.html">ร้านแนะนำ</a>
+      </div>
+      <div class="footer-links-group">
+        <h4>เพิ่มเติม</h4>
+        <a href="contact.html">ติดต่อ</a>
+        <a href="tel:+66812345678"> 080-030-0670</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Kanom Siam. All Rights Reserved.</p></div>
+  </footer>
+
+  <script src="shared.js"></script>
+</body>
+</html>

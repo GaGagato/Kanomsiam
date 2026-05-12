@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanom Siam — ขนมไทยแท้</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--brown-dark);
+    }
+
+    .logo-img {
+    height: 42px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply;
+    }
+
+     .navbar .logo { display: flex !important; align-items: center; gap: 8px; }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('mango.jpg') center/cover no-repeat;
+      opacity: .38;
+      transform: scale(1.07);
+      animation: slowZoom 18s ease-in-out infinite alternate;
+    }
+    @keyframes slowZoom { to { transform: scale(1.0); } }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        rgba(30,15,5,.85) 0%,
+        rgba(30,15,5,.45) 55%,
+        rgba(212,162,76,.18) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #fff;
+      padding: 0 24px;
+      animation: fadeUp .9s ease both;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Krub', sans-serif;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 9vw, 7.5rem);
+      line-height: .95;
+      margin-bottom: 32px;
+      text-shadow: 0 4px 40px rgba(0,0,0,.5);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-desc {
+      font-family: 'Krub', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      line-height: 1.9;
+      max-width: 520px;
+      margin: 0 auto 48px;
+      opacity: .88;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 16px 42px;
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      border-radius: 60px;
+      font-family: 'Krub', sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .3s, box-shadow .3s;
+      box-shadow: 0 8px 30px rgba(212,162,76,.45);
+      display: inline-block;
+    }
+    .btn-primary:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(212,162,76,.55); }
+
+    .btn-outline {
+      padding: 15px 38px;
+      background: transparent;
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,.55);
+      border-radius: 60px;
+      font-family: 'Krub', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color .3s, background .3s;
+      display: inline-block;
+    }
+    .btn-outline:hover { border-color: var(--gold); background: rgba(212,162,76,.12); }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,.5);
+      font-family: 'Krub', sans-serif;
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 52px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+    /* ── MARQUEE STRIP ── */
+    .marquee-strip {
+      background: var(--gold);
+      overflow: hidden;
+      padding: 14px 0;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-flex;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track span {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-style: italic;
+      color: #fff;
+      padding: 0 40px;
+    }
+    .marquee-track span::before {
+      content: '✦';
+      margin-right: 40px;
+      font-style: normal;
+      opacity: .6;
+    }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ── FEATURED CATEGORIES ── */
+    .categories {
+      padding: 110px 8% 80px;
+      background: var(--cream);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 64px;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .section-label {
+      font-family: 'Krub', sans-serif;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      line-height: 1.1;
+      color: var(--brown-dark);
+    }
+
+    .see-all-link {
+      font-family: 'Krub', sans-serif;
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--brown-dark);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 4px;
+      transition: color .3s;
+      white-space: nowrap;
+    }
+    .see-all-link:hover { color: var(--gold); }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    @media(max-width:1000px){ .cat-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:580px){ .cat-grid { grid-template-columns: 1fr 1fr; gap:12px; } }
+
+    .cat-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+
+    .cat-card-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .6s ease;
+    }
+    .cat-card:hover .cat-card-bg { transform: scale(1.07); }
+
+    .cat-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(30,12,3,.82) 0%, rgba(30,12,3,.1) 55%, transparent 100%);
+    }
+
+    .cat-card-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px 22px;
+    }
+
+    .cat-card-sub {
+      font-family: 'Krub', sans-serif;
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .cat-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .cat-card-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Krub', sans-serif;
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.65);
+      transition: color .3s, gap .3s;
+    }
+    .cat-card:hover .cat-card-arrow { color: var(--gold); gap: 14px; }
+
+    /* ── FEATURE STRIP ── */
+    .feature-strip {
+      padding: 80px 8%;
+      background: var(--brown-dark);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+    @media(max-width:700px){ .feature-strip { grid-template-columns: 1fr; } }
+
+    .feature-item {
+      padding: 40px;
+      border-right: 1px solid rgba(255,255,255,.08);
+      text-align: center;
+    }
+    .feature-item:last-child { border-right: none; }
+
+    .feature-icon {
+      font-size: 2.4rem;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .feature-item h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .feature-item p {
+      font-family: 'Krub', sans-serif;
+      font-size: .9rem;
+      color: rgba(255,255,255,.6);
+      line-height: 1.8;
+    }
+
+    /* ── STORY TEASER ── */
+    .story-teaser {
+      padding: 120px 8%;
+      background: var(--light);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    @media(max-width:900px){ .story-teaser { grid-template-columns: 1fr; gap: 48px; } }
+
+    .story-img-wrap {
+      position: relative;
+    }
+
+    .story-img-wrap img {
+      width: 100%;
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.12);
+      display: block;
+    }
+
+    .story-badge {
+      position: absolute;
+      bottom: -24px;
+      right: -24px;
+      width: 120px;
+      height: 120px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: 'Krub', sans-serif;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(212,162,76,.5);
+    }
+    .story-badge .badge-num {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .story-badge .badge-label {
+      font-size: .6rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      opacity: .9;
+    }
+
+    .story-text .section-label { margin-bottom: 18px; }
+    .story-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      line-height: 1.2;
+      color: var(--brown-dark);
+      margin-bottom: 24px;
+    }
+    .story-text p {
+      font-family: 'Krub', sans-serif;
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--brown-mid);
+      margin-bottom: 36px;
+    }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      padding: 70px 8%;
+      background: var(--cream);
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 20px;
+      text-align: center;
+    }
+    @media(max-width:700px){ .stats-row { grid-template-columns: repeat(2,1fr); } }
+
+    .stat-item {}
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-family: 'Krub', sans-serif;
+      font-size: .8rem;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--brown-mid);
+    }
+
+    /* ── QUOTE BANNER ── */
+    .quote-banner {
+      padding: 100px 8%;
+      background: var(--gold);
+      text-align: center;
+    }
+    .quote-banner blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+      font-style: italic;
+      color: #fff;
+      max-width: 820px;
+      margin: 0 auto 24px;
+      line-height: 1.4;
+    }
+    .quote-banner cite {
+      font-family: 'Krub', sans-serif;
+      font-size: .8rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.75);
+      font-style: normal;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar" id="navbar">
+    <a href="index.html" class="logo">
+       <img src="logo.png" alt="Kanom Siam Logo" class="logo-img">
+      KANOM SIAM
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">หน้าหลัก</a>
+      <a href="desserts.html">ขนมไทย</a>
+      <a href="ingredients.html">วัตถุดิบ</a>
+      <a href="history.html">ประวัติ</a>
+      <a href="shops.html">ร้านแนะนำ</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">หน้าหลัก</a>
+    <a href="desserts.html">ขนมไทย</a>
+    <a href="ingredients.html">วัตถุดิบ</a>
+    <a href="history.html">ประวัติ</a>
+    <a href="shops.html">ร้านแนะนำ</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">ขนมไทย — Thai Heritage</p>
+      <h1>ของหวาน<br><em>แห่งแผ่นดิน</em></h1>
+      <p class="hero-desc">สัมผัสเสน่ห์ของขนมไทยโบราณที่สืบทอดมาหลายร้อยปี ผ่านรสชาติ สีสัน และวัฒนธรรมอันเป็นเอกลักษณ์ของไทย</p>
+      <div class="hero-cta-row">
+        <a href="desserts.html" class="btn-primary">สำรวจขนมไทย</a>
+        <a href="history.html" class="btn-outline">เรื่องราวและประวัติ</a>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <span>ขนมไทย</span><span>Mango Sticky Rice</span><span>ทองหยิบ</span>
+      <span>บัวลอย</span><span>Thai Soft Power</span><span>ขนมชั้น</span>
+      <span>ข้าวตัง</span><span>ลอดช่อง</span><span>วุ้นกะทิ</span>
+      <span>ขนมไทย</span><span>Mango Sticky Rice</span><span>ทองหยิบ</span>
+      <span>บัวลอย</span><span>Thai Soft Power</span><span>ขนมชั้น</span>
+      <span>ข้าวตัง</span><span>ลอดช่อง</span><span>วุ้นกะทิ</span>
+    </div>
+  </div>
+
+  <!-- FEATURED CATEGORIES -->
+  <section class="categories reveal-section">
+    <div class="section-header">
+      <div>
+        <p class="section-label">หมวดหมู่ขนมไทย</p>
+        <h2 class="section-title">ขนมแต่ละ<br>ประเภท</h2>
+      </div>
+      <a href="desserts.html" class="see-all-link">ดูทั้งหมด →</a>
+    </div>
+    <div class="cat-grid">
+
+      <a href="desserts.html#sticky-rice" class="cat-card reveal-item">
+        <img src="เหนียวม่วงง.png" alt="ขนมกวน" class="cat-card-bg">
+        <div class="cat-card-overlay"></div>
+        <div class="cat-card-info">
+          <p class="cat-card-sub">หมวดที่ 01</p>
+          <h3 class="cat-card-title">ขนมข้าวเหนียว</h3>
+          <span class="cat-card-arrow">สำรวจ →</span>
+        </div>
+      </a>
+
+      <a href="desserts.html#golden" class="cat-card reveal-item">
+        <img src="ทองหยิบ.png" alt="ขนมทอง" class="cat-card-bg">
+        <div class="cat-card-overlay"></div>
+        <div class="cat-card-info">
+          <p class="cat-card-sub">หมวดที่ 02</p>
+          <h3 class="cat-card-title">ขนมทอง</h3>
+          <span class="cat-card-arrow">สำรวจ →</span>
+        </div>
+      </a>
+
+      <a href="desserts.html#coconut" class="cat-card reveal-item">
+        <img src="บัวลอย.png" alt="ขนมกะทิ" class="cat-card-bg">
+        <div class="cat-card-overlay"></div>
+        <div class="cat-card-info">
+          <p class="cat-card-sub">หมวดที่ 03</p>
+          <h3 class="cat-card-title">ขนมกะทิ</h3>
+          <span class="cat-card-arrow">สำรวจ →</span>
+        </div>
+      </a>
+
+      <a href="desserts.html#layer" class="cat-card reveal-item">
+        <img src="ขนมชั้น.png" alt="ขนมชั้น" class="cat-card-bg">
+        <div class="cat-card-overlay"></div>
+        <div class="cat-card-info">
+          <p class="cat-card-sub">หมวดที่ 04</p>
+          <h3 class="cat-card-title">ขนมชั้นสี</h3>
+          <span class="cat-card-arrow">สำรวจ →</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FEATURE STRIP -->
+  <div class="feature-strip">
+    <div class="feature-item">
+      <span class="feature-icon">🌴</span>
+      <h3>วัตถุดิบแท้</h3>
+      <p>ใช้วัตถุดิบดั้งเดิมจากธรรมชาติ กะทิสด น้ำตาลโตนด ใบเตย ที่ให้รสชาติแท้จริงของขนมไทย</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📜</span>
+      <h3>ภูมิปัญญาโบราณ</h3>
+      <p>สูตรที่สืบทอดมากว่า 700 ปีจากสมัยอยุธยา ผ่านมือแม่ครัวชั้นในวังจนถึงรุ่นปัจจุบัน</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🎨</span>
+      <h3>ศิลปะแห่งรสชาติ</h3>
+      <p>ขนมไทยไม่ใช่แค่ของหวาน แต่คือศิลปะที่แสดงถึงความประณีตและสุนทรียะของคนไทย</p>
+    </div>
+  </div>
+
+  <!-- STORY TEASER -->
+  <section class="story-teaser reveal-section">
+    <div class="story-img-wrap reveal-item">
+      <img src="ประวัติขนมไทย.jpg" alt="ประวัติขนมไทย">
+      <div class="story-badge">
+        <span class="badge-num">700+</span>
+        <span class="badge-label">ปีแห่งประวัติศาสตร์</span>
+      </div>
+    </div>
+    <div class="story-text reveal-item">
+      <p class="section-label">เรื่องราวของขนมไทย</p>
+      <h2>มากกว่าของหวาน คือจิตวิญญาณไทย</h2>
+      <p>ขนมไทยมีรากเหง้าลึกซึ้งมาตั้งแต่สมัยสุโขทัย ผ่านความรุ่งเรืองของอยุธยา สู่รัตนโกสินทร์ ขนมแต่ละชนิดล้วนมีความหมายและคุณค่าทางวัฒนธรรมที่ซ่อนอยู่ในทุกรายละเอียด</p>
+      <a href="history.html" class="btn-primary">อ่านประวัติ</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-num">200+</div>
+      <div class="stat-label">ชนิดขนมไทย</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">700</div>
+      <div class="stat-label">ปีแห่งประวัติ</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">77</div>
+      <div class="stat-label">จังหวัดขนมท้องถิ่น</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">ความประณีตที่ไม่มีที่สิ้นสุด</div>
+    </div>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-banner">
+    <blockquote>"ขนมไทยคือภาษาที่ไม่ต้องใช้คำพูด ทุกคำบอกเล่าถึงวัฒนธรรม ความรัก และภูมิปัญญาไทย"</blockquote>
+    <cite>— คณะกรรมการส่งเสริมวัฒนธรรมไทย</cite>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">KANOM SIAM</div>
+        <p>แหล่งรวมความรู้เกี่ยวกับขนมไทยแท้<br>สืบสานมรดกทางวัฒนธรรมไทย</p>
+      </div>
+      <div class="footer-links-group">
+        <h4>สำรวจ</h4>
+        <a href="desserts.html">ขนมไทย</a>
+        <a href="ingredients.html">วัตถุดิบ</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="shops.html">ร้านแนะนำ</a>
+      </div>
+      <div class="footer-links-group">
+        <h4>เพิ่มเติม</h4>
+        <a href="contacthtml">ติดต่อ</a>
+<a href="tel:+66812345678"> 080-030-0670</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Kanom Siam. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script src="shared.js"></script>
+</body>
+</html>

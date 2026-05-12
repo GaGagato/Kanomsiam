@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ขนมไทย — Kanom Siam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+
+    .desserts-main { padding: 90px 8% 120px; background: var(--cream); }
+
+    /* ── FILTER TABS ── */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+    .filter-btn {
+      padding: 10px 24px;
+      border-radius: 60px;
+      border: 1.5px solid rgba(201,146,42,.35);
+      background: transparent;
+      font-family: 'Krub', sans-serif;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--brown-mid);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* ── DESSERT GRID ── */
+    .dessert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    @media(max-width:900px){ .dessert-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:560px){ .dessert-grid { grid-template-columns: 1fr; } }
+
+    .d-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+    }
+    .d-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .d-card-img {
+      width: 100%; height: 240px;
+      object-fit: cover;
+      transition: transform .6s ease;
+    }
+    .d-card:hover .d-card-img { transform: scale(1.05); }
+    .d-card-img-wrap { overflow: hidden; position: relative; }
+
+    .d-card-tag {
+      position: absolute;
+      top: 16px; left: 16px;
+      background: var(--gold);
+      color: #fff;
+      font-family: 'Krub', sans-serif;
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 99px;
+    }
+
+    .d-card-body { padding: 24px 24px 28px; }
+
+    .d-card-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--brown-dark);
+      margin-bottom: 6px;
+    }
+    .d-card-body .d-name-th {
+      font-size: .82rem;
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .d-card-body p {
+      font-size: .88rem;
+      color: var(--brown-mid);
+      line-height: 1.75;
+      margin-bottom: 20px;
+    }
+
+    .d-meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .d-meta-tag {
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--brown-light);
+      background: var(--light);
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+
+    .d-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-top: 1px solid rgba(30,15,5,.06);
+    }
+    .d-origin {
+      font-family: 'Krub', sans-serif;
+      font-size: .72rem;
+      color: var(--brown-light);
+      letter-spacing: .08em;
+    }
+    .d-link {
+      font-family: 'Krub', sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      transition: letter-spacing var(--transition);
+    }
+    .d-card:hover .d-link { letter-spacing: .2em; }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30,15,5,.7);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal-box {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      max-width: 660px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 32px 80px rgba(30,15,5,.3);
+      transform: translateY(30px) scale(.97);
+      transition: transform .35s;
+    }
+    .modal-overlay.open .modal-box { transform: none; }
+
+    .modal-img { width: 100%; height: 280px; object-fit: cover; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+
+    .modal-body { padding: 36px 40px 44px; }
+    .modal-body .d-name-th { color: var(--gold); font-size: .9rem; font-weight: 500; margin-bottom: 6px; }
+    .modal-body h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px; }
+    .modal-body p { font-size: .95rem; line-height: 1.85; color: var(--brown-mid); margin-bottom: 16px; }
+
+    .modal-section-title {
+      font-family: 'Krub', sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 28px 0 12px;
+    }
+    .modal-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-list li {
+      font-size: .9rem;
+      color: var(--brown-mid);
+      padding-left: 18px;
+      position: relative;
+    }
+    .modal-list li::before {
+      content: '✦';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: .6rem;
+      top: 4px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px; right: 20px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(30,15,5,.6);
+      border: none;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition);
+    }
+    .modal-close:hover { background: var(--gold); }
+    .modal-img-wrap { position: relative; }
+
+    /* ── SECTION ANCHOR PADDING ── */
+    .anchor-pad { padding-top: 40px; }
+
+   .logo-img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply;
+    }
+    .navbar .logo { display: flex !important; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+      <a href="index.html" class="logo">
+      <img src="logo.png" alt="Kanom Siam Logo" class="logo-img">
+      KANOM SIAM
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="desserts.html" class="active">ขนมไทย</a>
+      <a href="ingredients.html">วัตถุดิบ</a>
+      <a href="history.html">ประวัติ</a>
+      <a href="shops.html">ร้านแนะนำ</a>
+    </nav>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">หน้าหลัก</a>
+    <a href="desserts.html">ขนมไทย</a>
+    <a href="ingredients.html">วัตถุดิบ</a>
+    <a href="history.html">ประวัติ</a>
+    <a href="shops.html">ร้านแนะนำ</a>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-bg" style="background-image:url('เหนียวม่วงง.png')"></div>
+    <div class="page-header-content">
+      <div class="breadcrumb"><a href="index.html">หน้าหลัก</a> <span>›</span> ขนมไทย</div>
+      <p class="eyebrow">Thai Desserts Collection</p>
+      <h1>ขนมไทย<br><em style="font-style:italic;color:var(--gold-light)">แท้และดั้งเดิม</em></h1>
+      <p>รวมขนมไทยกว่า 20 ชนิด พร้อมประวัติ วิธีทำ และข้อมูลที่น่าสนใจ</p>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="desserts-main">
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+      <button class="filter-btn" data-filter="กะทิ">ขนมกะทิ</button>
+      <button class="filter-btn" data-filter="ทอง">ขนมทอง</button>
+      <button class="filter-btn" data-filter="ข้าว">ขนมข้าว</button>
+      <button class="filter-btn" data-filter="ชั้น">ขนมชั้น</button>
+      <button class="filter-btn" data-filter="ของว่าง">ของว่าง</button>
+      <button class="filter-btn" data-filter="เบาหวาน">สำหรับผู้รักสุขภาพ</button>
+    </div>
+
+    <!-- GRID -->
+    <div class="dessert-grid" id="dessertGrid">
+
+      <!-- 1 -->
+      <div class="d-card reveal-item" id="sticky-rice" data-cat="ข้าว" data-modal="0">
+        <div class="d-card-img-wrap">
+          <img src="เหนียวม่วงง.png" alt="ข้าวเหนียวมะม่วง" class="d-card-img">
+          <span class="d-card-tag">ขนมข้าว</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ข้าวเหนียวมะม่วง</p>
+          <h3>Mango Sticky Rice</h3>
+          <p>ข้าวเหนียวนึ่งหอมๆ ราดกะทิสดข้นครีมเข้มข้น เสิร์ฟคู่กับมะม่วงสุกหวานหอม ขนมที่โด่งดังไปทั่วโลก</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🥭 มะม่วง</span>
+            <span class="d-meta-tag">🌴 กะทิ</span>
+            <span class="d-meta-tag">ง่าย</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ภาคกลาง</span>
+          <a href="#" class="d-link" onclick="openModal(0);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="d-card reveal-item" id="golden" data-cat="ทอง" data-modal="1">
+        <div class="d-card-img-wrap">
+          <img src="ทองหยิบ.png" alt="ทองหยิบ" class="d-card-img">
+          <span class="d-card-tag">ขนมทอง</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ทองหยิบ</p>
+          <h3>Thong Yip</h3>
+          <p>ขนมมงคลทองคำ ทำจากไข่แดงและน้ำตาล มีความหมายมงคลว่า "หยิบจับสิ่งใดก็ได้ทอง" นิยมใช้ในงานมงคลต่างๆ</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🥚 ไข่</span>
+            <span class="d-meta-tag">🍯 น้ำตาล</span>
+            <span class="d-meta-tag">มงคล</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ราชสำนัก</span>
+          <a href="#" class="d-link" onclick="openModal(1);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="d-card reveal-item" id="coconut" data-cat="กะทิ" data-modal="2">
+        <div class="d-card-img-wrap">
+          <img src="บัวลอย.png" alt="บัวลอย" class="d-card-img">
+          <span class="d-card-tag">ขนมกะทิ</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">บัวลอย</p>
+          <h3>Bua Loy</h3>
+          <p>ลูกกลมๆ ทำจากแป้งข้าวเหนียวหลากสีสัน ลอยอยู่ในน้ำกะทิอุ่นๆ หอมหวาน เหมาะกับอากาศเย็นเป็นพิเศษ</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🌴 กะทิ</span>
+            <span class="d-meta-tag">🌿 ใบเตย</span>
+            <span class="d-meta-tag">อบอุ่น</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ทั่วประเทศ</span>
+          <a href="#" class="d-link" onclick="openModal(2);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="d-card reveal-item" id="layer" data-cat="ชั้น" data-modal="3">
+        <div class="d-card-img-wrap">
+          <img src="ขนมชั้น.png" class="d-card-img">
+          <span class="d-card-tag">ขนมชั้น</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ขนมชั้น</p>
+          <h3>Khanom Chan</h3>
+          <p>ขนมหลายชั้นสีสวยงามจากแป้งและกะทิ เนื้อสัมผัสนุ่มหนึบ ชั้นสีสลับกันสวยงาม มีกลิ่นหอมจากใบเตย</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🌿 ใบเตย</span>
+            <span class="d-meta-tag">🌴 กะทิ</span>
+            <span class="d-meta-tag">ประณีต</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ภาคกลาง</span>
+          <a href="#" class="d-link" onclick="openModal(3);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="d-card reveal-item" data-cat="ของว่าง" data-modal="4">
+        <div class="d-card-img-wrap">
+          <img src="ข้าวตั้ง.png" alt="ข้าวตัง" class="d-card-img">
+          <span class="d-card-tag">ของว่าง</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ข้าวตัง</p>
+          <h3>Khao Tang</h3>
+          <p>ข้าวแผ่นกรอบอบใหม่ ราดด้วยน้ำพริกเผา หน้ากุ้ง หรือหน้าหมูเค็ม รสชาติกลมกล่อมเค็มหวาน</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🍚 ข้าว</span>
+            <span class="d-meta-tag">กรอบ</span>
+            <span class="d-meta-tag">ของว่าง</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ภาคกลาง</span>
+          <a href="#" class="d-link" onclick="openModal(4);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="d-card reveal-item" data-cat="กะทิ" data-modal="5">
+        <div class="d-card-img-wrap">
+          <img src="วุ้นกะทิ.png" alt="วุ้นกะทิ" class="d-card-img">
+          <span class="d-card-tag">ขนมกะทิ</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">วุ้นกะทิ</p>
+          <h3>Wun Kati</h3>
+          <p>วุ้นสองชั้น ชั้นล่างใสหวาน ชั้นบนกะทิขาวนวล เนื้อเนียนนุ่ม หอมมะพร้าว รับประทานเย็นๆ ชื่นใจมาก</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🌴 กะทิ</span>
+            <span class="d-meta-tag">❄️ เย็น</span>
+            <span class="d-meta-tag">สุขภาพ</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ทั่วประเทศ</span>
+          <a href="#" class="d-link" onclick="openModal(5);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="d-card reveal-item" data-cat="ทอง" data-modal="6">
+        <div class="d-card-img-wrap">
+          <img src="ฝอยทอง.png" alt="ฝอยทอง" class="d-card-img">
+          <span class="d-card-tag">ขนมทอง</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ฝอยทอง</p>
+          <h3>Foi Thong</h3>
+          <p>เส้นทองคำบอบบางทอดอยู่ในน้ำเชื่อม สัญลักษณ์แห่งความมั่งคั่งยาวนาน นิยมในงานมงคลทุกชนิด</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🥚 ไข่</span>
+            <span class="d-meta-tag">✨ มงคล</span>
+            <span class="d-meta-tag">ประณีต</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ราชสำนัก</span>
+          <a href="#" class="d-link" onclick="openModal(6);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="d-card reveal-item" data-cat="กะทิ" data-modal="7">
+        <div class="d-card-img-wrap">
+          <img src="ลอดช่อง.png" alt="ลอดช่อง" class="d-card-img">
+          <span class="d-card-tag">ขนมกะทิ</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ลอดช่อง</p>
+          <h3>Lot Chong</h3>
+          <p>เส้นสีเขียวจากใบเตย ทำจากแป้งข้าวเจ้า รับประทานกับน้ำเชื่อมและกะทิ ราดน้ำแข็งเย็นๆ สดชื่น</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🌿 ใบเตย</span>
+            <span class="d-meta-tag">❄️ เย็น</span>
+            <span class="d-meta-tag">สดชื่น</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ทั่วประเทศ</span>
+          <a href="#" class="d-link" onclick="openModal(7);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="d-card reveal-item" data-cat="เบาหวาน" data-modal="8">
+        <div class="d-card-img-wrap">
+          <img src="ขนมถ้วย.png" alt="ขนมถ้วย" class="d-card-img">
+          <span class="d-card-tag">สุขภาพ</span>
+        </div>
+        <div class="d-card-body">
+          <p class="d-name-th">ขนมถ้วย</p>
+          <h3>Khanom Thuay</h3>
+          <p>ขนมนึ่งสองชั้น ชั้นล่างหวาน ชั้นบนกะทิเค็มนิดๆ ทานกันร้อนๆ หอมกลิ่นใบเตย รสชาติสมดุลหวานมันเค็ม</p>
+          <div class="d-meta">
+            <span class="d-meta-tag">🌿 ใบเตย</span>
+            <span class="d-meta-tag">🌴 กะทิ</span>
+            <span class="d-meta-tag">นึ่ง</span>
+          </div>
+        </div>
+        <div class="d-card-footer">
+          <span class="d-origin">📍 ภาคใต้</span>
+          <a href="#" class="d-link" onclick="openModal(8);return false;">อ่านเพิ่มเติม →</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-img-wrap">
+        <img src="" alt="" class="modal-img" id="modalImg">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="d-name-th" id="modalTh"></p>
+        <h2 id="modalEn"></h2>
+        <p id="modalDesc"></p>
+        <p class="modal-section-title">วัตถุดิบหลัก</p>
+        <ul class="modal-list" id="modalIngredients"></ul>
+        <p class="modal-section-title">ความเป็นมา</p>
+        <p id="modalHistory"></p>
+        <br>
+        <a href="ingredients.html" class="btn-primary" style="margin-top:8px">ดูวัตถุดิบ →</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">KANOM SIAM</div>
+        <p>แหล่งรวมความรู้เกี่ยวกับขนมไทยแท้<br>สืบสานมรดกทางวัฒนธรรมไทย</p>
+      </div>
+      <div class="footer-links-group">
+        <h4>สำรวจ</h4>
+        <a href="desserts.html">ขนมไทย</a>
+        <a href="ingredients.html">วัตถุดิบ</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="shops.html">ร้านแนะนำ</a>
+      </div>
+      <div class="footer-links-group">
+        <h4>เพิ่มเติม</h4>
+        <a href="contact.html">ติดต่อ</a>
+        <a href="tel:+66812345678"> 080-030-0670</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Kanom Siam. All Rights Reserved.</p></div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    // Modal data
+    const modals = [
+      {
+        img: 'เหนียวม่วงง.png', th: 'ข้าวเหนียวมะม่วง', en: 'Mango Sticky Rice',
+        desc: 'ข้าวเหนียวมะม่วงเป็นขนมไทยที่ขึ้นชื่อที่สุดในระดับโลก ด้วยความอร่อยของข้าวเหนียวนุ่มหอมที่ผสมกับกะทิสด และมะม่วงสุกหวานฉ่ำ รสชาติที่สมดุลระหว่างหวานมันและเค็มนิดๆ ทำให้ขนมนี้ครองใจคนทั่วโลก',
+        ingredients: ['ข้าวเหนียว', 'กะทิสด', 'น้ำตาลทราย', 'เกลือ', 'มะม่วงสุก', 'งาขาว'],
+        history: 'ข้าวเหนียวมะม่วงมีมาตั้งแต่สมัยโบราณ เดิมเป็นของหวานที่ทำรับประทานในช่วงฤดูมะม่วงออก ปัจจุบันได้รับการจัดอันดับว่าเป็นขนมไทยที่ดีที่สุดในโลกจากหลายสำนักรีวิวอาหาร'
+      },
+      {
+        img: 'ทองหยิบ.png', th: 'ทองหยิบ', en: 'Thong Yip',
+        desc: 'ทองหยิบเป็นหนึ่งในขนมทอง 5 อย่างที่ถือเป็นมงคลในวัฒนธรรมไทย ชื่อมีความหมายว่า "หยิบจับสิ่งใดก็ได้ทอง" จึงนิยมใช้ในงานมงคลต่างๆ เช่น งานแต่งงาน บวช หรืองานทำบุญ',
+        ingredients: ['ไข่แดง', 'น้ำตาลทราย', 'น้ำดอกไม้เทศ', 'แป้งถั่วเขียว'],
+        history: 'ขนมทองมีต้นกำเนิดมาจากประเทศโปรตุเกส โดยท้าวทองกีบม้า (Maria Guyomar de Pinha) ชาวโปรตุเกสเชื้อสายญี่ปุ่น ได้นำสูตรมาดัดแปลงให้เข้ากับวัตถุดิบไทย จนกลายเป็นขนมมงคลประจำชาติ'
+      },
+      {
+        img: 'บัวลอย.png', th: 'บัวลอย', en: 'Bua Loy',
+        desc: 'บัวลอยเป็นขนมที่ให้ความรู้สึกอบอุ่น ลูกกลมๆ ทำจากแป้งข้าวเหนียวที่มีหลากสีสัน ลอยอยู่ในน้ำกะทิที่ปรุงรสด้วยน้ำตาลและเกลือจนหอมหวาน มักรับประทานในช่วงเทศกาลลอยกระทง',
+        ingredients: ['แป้งข้าวเหนียว', 'กะทิสด', 'น้ำตาลปี๊บ', 'เกลือ', 'ใบเตย', 'ฟักทอง', 'งาดำ'],
+        history: 'บัวลอยมีความเกี่ยวข้องกับเทศกาลลอยกระทง เชื่อกันว่าการรับประทานบัวลอยในคืนลอยกระทงจะนำโชคดีมาให้ ปัจจุบันมีการพัฒนาสูตรให้มีหลากหลายรส'
+      },
+      {
+        img: 'ขนมชั้น.png', th: 'ขนมชั้น', en: 'Khanom Chan',
+        desc: 'ขนมชั้นเป็นขนมที่มีลักษณะเป็นชั้นๆ สลับสีสวยงาม ทำจากแป้งข้าวเจ้าและกะทิ มีเนื้อสัมผัสนุ่มหนึบ กลิ่นหอมจากใบเตย ชั้นต่างๆ เปรียบเปรยถึงความก้าวหน้าในชีวิต',
+        ingredients: ['แป้งข้าวเจ้า', 'กะทิ', 'น้ำตาลทราย', 'ใบเตย', 'สีผสมอาหาร'],
+        history: 'ขนมชั้นมีมาแต่โบราณ นิยมทำเป็นของฝากและใช้ในงานพิธีต่างๆ เพราะความงดงามของชั้นสีที่เป็นเอกลักษณ์'
+      },
+      {
+        img: 'ข้าวตัง.png', th: 'ข้าวตัง', en: 'Khao Tang',
+        desc: 'ข้าวตังคือข้าวที่ติดก้นหม้อนึ่ง นำมาตากแดดให้แห้งแล้วทอดหรืออบให้กรอบ เสิร์ฟพร้อมน้ำพริกเผาหรือหน้าต่างๆ เป็นของว่างยอดนิยม',
+        ingredients: ['ข้าวเหนียว', 'น้ำมัน', 'เกลือ', 'น้ำพริกเผา', 'กุ้งแห้ง'],
+        history: 'ข้าวตังเกิดจากภูมิปัญญาชาวบ้านที่ไม่อยากให้ข้าวที่ติดก้นหม้อเสียเปล่า จึงนำมาแปรรูปเป็นของว่างที่อร่อย'
+      },
+      {
+        img: 'วุ้นกะทิ.png', th: 'วุ้นกะทิ', en: 'Wun Kati',
+        desc: 'วุ้นกะทิเป็นขนมเย็นสองชั้น ชั้นล่างเป็นวุ้นใสหวาน ชั้นบนเป็นกะทิขาวนวลเค็มนิดๆ รสชาติสมดุลหวานมันเค็ม รับประทานแล้วชื่นใจมาก',
+        ingredients: ['ผงวุ้น', 'กะทิ', 'น้ำตาลทราย', 'เกลือ', 'ใบเตย'],
+        history: 'วุ้นกะทิเป็นขนมประยุกต์ที่ได้รับอิทธิพลจากการใช้วัตถุดิบกะทิแบบดั้งเดิมของไทย ผสมกับเทคนิคการทำวุ้น'
+      },
+      {
+        img: 'ฝอยทอง.png', th: 'ฝอยทอง', en: 'Foi Thong',
+        desc: 'ฝอยทองทำจากไข่แดงที่กรอกผ่านรูเล็กๆ ลงในน้ำเชื่อมร้อน ได้เป็นเส้นบางๆ สีทองงดงาม มีความหมายถึงความยาวนานและมั่งคั่ง',
+        ingredients: ['ไข่แดง', 'น้ำตาลทราย', 'น้ำดอกไม้เทศ'],
+        history: 'ฝอยทองมีต้นกำเนิดเดียวกับขนมทองอื่นๆ จากท้าวทองกีบม้า ได้กลายเป็นสัญลักษณ์ของงานมงคลไทยตั้งแต่สมัยอยุธยา'
+      },
+      {
+        img: 'ลอดช่อง.png', th: 'ลอดช่อง', en: 'Lot Chong',
+        desc: 'ลอดช่องเป็นเส้นสีเขียวมรกตจากใบเตย ทำจากแป้งข้าวเจ้า รับประทานกับน้ำเชื่อมและกะทิสด ราดน้ำแข็งก้อน สดชื่นมากในหน้าร้อน',
+        ingredients: ['แป้งข้าวเจ้า', 'ใบเตย', 'กะทิสด', 'น้ำตาลปี๊บ', 'น้ำแข็ง'],
+        history: 'ลอดช่องเป็นขนมที่มีมาแต่โบราณ ชื่อมาจากกระบวนการทำที่ต้องกดแป้งผ่านรูให้ลอดลงน้ำเย็น'
+      },
+      {
+        img: 'ขนมถ้วย.png', th: 'ขนมถ้วย', en: 'Khanom Thuay',
+        desc: 'ขนมถ้วยเป็นขนมนึ่งในถ้วยเล็กๆ มีสองชั้น ชั้นล่างหวานจากแป้งและน้ำตาล ชั้นบนเป็นกะทิเค็มนิดๆ รสชาติหวานมันเค็มที่สมดุล นิยมทานร้อนๆ',
+        ingredients: ['แป้งข้าวเจ้า', 'กะทิ', 'น้ำตาลปี๊บ', 'เกลือ', 'ใบเตย'],
+        history: 'ขนมถ้วยเป็นขนมดั้งเดิมของภาคใต้ที่ได้รับความนิยมไปทั่วประเทศ มักพบในตลาดนัดและงานเทศกาลต่างๆ'
+      }
+    ];
+
+    function openModal(idx) {
+      const d = modals[idx];
+      document.getElementById('modalImg').src = d.img;
+      document.getElementById('modalImg').alt = d.th;
+      document.getElementById('modalTh').textContent = d.th;
+      document.getElementById('modalEn').textContent = d.en;
+      document.getElementById('modalDesc').textContent = d.desc;
+      document.getElementById('modalHistory').textContent = d.history;
+      const ul = document.getElementById('modalIngredients');
+      ul.innerHTML = d.ingredients.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function closeModalOutside(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    // Filter
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.d-card').forEach(card => {
+          const match = f === 'all' || card.dataset.cat === f;
+          card.style.display = match ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

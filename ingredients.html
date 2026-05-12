@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>วัตถุดิบ — Kanom Siam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .ing-main { padding: 90px 8% 120px; background: var(--cream); }
+
+    /* HERO ROW */
+    .ing-hero-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-bottom: 100px;
+    }
+    @media(max-width:800px){ .ing-hero-row { grid-template-columns:1fr; } }
+    .ing-hero-img { border-radius: var(--radius-lg); width:100%; box-shadow: var(--shadow-lg); }
+    .ing-hero-text .section-label { margin-bottom: 16px; }
+    .ing-hero-text h2 { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3.2rem); margin-bottom:20px; }
+    .ing-hero-text p { font-size:.98rem; line-height:1.85; color:var(--brown-mid); }
+
+    /* INGREDIENT CARDS */
+    .ing-section-title { text-align:center; margin-bottom:60px; }
+    .ing-section-title .section-label { display:block; text-align:center; margin-bottom:12px; }
+
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+    @media(max-width:900px){ .ing-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:560px){ .ing-grid { grid-template-columns:1fr; } }
+
+    .ing-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 40px 32px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .ing-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .ing-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); }
+    .ing-card:hover::before { transform: scaleX(1); }
+
+    .ing-icon { font-size: 2.8rem; margin-bottom: 18px; display: block; }
+    .ing-card h3 { font-family:'Playfair Display',serif; font-size:1.35rem; margin-bottom:8px; color:var(--brown-dark); }
+    .ing-card .ing-th { font-size:.8rem; font-weight:600; color:var(--gold); letter-spacing:.1em; margin-bottom:14px; }
+    .ing-card p { font-size:.88rem; line-height:1.75; color:var(--brown-mid); margin-bottom:18px; }
+
+    .ing-uses {
+      display: flex; gap:8px; flex-wrap:wrap;
+    }
+    .ing-use-tag {
+      font-size:.68rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+      background:var(--light); color:var(--brown-mid);
+      padding:4px 10px; border-radius:99px;
+    }
+
+    /* FLAVOR WHEEL (interactive) */
+    .flavor-section {
+      background: var(--brown-dark);
+      border-radius: var(--radius-lg);
+      padding: 70px 60px;
+      margin-bottom: 80px;
+      text-align: center;
+      color: #fff;
+    }
+    @media(max-width:600px){ .flavor-section { padding: 50px 28px; } }
+    .flavor-section .section-label { color: var(--gold-light); }
+    .flavor-section h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3.5vw,2.8rem); margin-bottom:16px; }
+    .flavor-section > p { font-size:.95rem; color:rgba(255,255,255,.6); line-height:1.8; max-width:540px; margin:0 auto 48px; }
+
+    .flavor-pills {
+      display: flex; flex-wrap:wrap; justify-content:center; gap:12px;
+    }
+    .flavor-pill {
+      padding: 12px 28px;
+      border-radius: 99px;
+      font-family:'Krub',sans-serif;
+      font-size:.82rem; font-weight:600; letter-spacing:.1em;
+      cursor: pointer; transition: all var(--transition);
+      border: 1.5px solid rgba(255,255,255,.2);
+      color: rgba(255,255,255,.75);
+      background: transparent;
+    }
+    .flavor-pill:hover, .flavor-pill.active {
+      background: var(--gold); border-color: var(--gold); color: #fff;
+    }
+
+    .flavor-result {
+      margin-top: 36px;
+      min-height: 80px;
+      display: flex; align-items:center; justify-content:center;
+    }
+    .flavor-result p {
+      font-family:'Playfair Display',serif;
+      font-size:1.15rem; font-style:italic;
+      color:rgba(255,255,255,.85);
+      max-width:500px;
+      line-height:1.6;
+    }
+
+    /* TIPS */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 24px;
+    }
+    @media(max-width:700px){ .tips-grid { grid-template-columns:1fr; } }
+
+    .tip-card {
+      display: flex; gap: 20px; align-items:flex-start;
+      background: #fff; border-radius: var(--radius-md);
+      padding: 28px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tip-num {
+      font-family:'Playfair Display',serif;
+      font-size:2.2rem; color:var(--gold); line-height:1; flex-shrink:0;
+    }
+    .tip-card h4 { font-size:1rem; font-weight:600; margin-bottom:8px; color:var(--brown-dark); }
+    .tip-card p { font-size:.86rem; line-height:1.75; color:var(--brown-mid); }
+
+     .logo-img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      mix-blend-mode: multiply;
+    }
+    .navbar .logo { display: flex !important; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+     <a href="index.html" class="logo">
+      <img src="logo.png" alt="Kanom Siam Logo" class="logo-img">
+      KANOM SIAM
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="desserts.html">ขนมไทย</a>
+      <a href="ingredients.html" class="active">วัตถุดิบ</a>
+      <a href="history.html">ประวัติ</a>
+      <a href="shops.html">ร้านแนะนำ</a>
+    </nav>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">หน้าหลัก</a>
+    <a href="desserts.html">ขนมไทย</a>
+    <a href="ingredients.html">วัตถุดิบ</a>
+    <a href="history.html">ประวัติ</a>
+    <a href="shops.html">ร้านแนะนำ</a>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-bg" style="background-image:url('บัวลอย.png')"></div>
+    <div class="page-header-content">
+      <div class="breadcrumb"><a href="index.html">หน้าหลัก</a> <span>›</span> วัตถุดิบ</div>
+      <p class="eyebrow">Authentic Ingredients</p>
+      <h1>วัตถุดิบ<br><em style="color:var(--gold-light);font-style:italic">หัวใจของขนมไทย</em></h1>
+      <p>วัตถุดิบแต่ละชนิดล้วนมีความสำคัญและประวัติที่น่าสนใจ</p>
+    </div>
+  </div>
+
+  <main class="ing-main">
+
+    <!-- HERO ROW -->
+    <div class="ing-hero-row">
+      <img src="วัตถุดิบ.webp" alt="วัตถุดิบไทย" class="ing-hero-img reveal-item">
+      <div class="reveal-item">
+        <span class="section-label">Philosophy of Thai Sweets</span>
+        <h2 class="section-title" style="font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3vw,2.8rem)">วัตถุดิบธรรมชาติ<br>คือจิตวิญญาณของขนมไทย</h2>
+        <div class="divider-gold"></div>
+        <p>ขนมไทยดั้งเดิมใช้วัตถุดิบจากธรรมชาติ 100% โดยไม่มีสารเคมีหรือสีสังเคราะห์ ความงดงามของสีสันและกลิ่นหอมล้วนมาจากพืชพรรณธรรมชาติที่ปลูกในผืนแผ่นดินไทย ทำให้ขนมไทยไม่เพียงอร่อย แต่ยังปลอดภัยและดีต่อสุขภาพ</p>
+      </div>
+    </div>
+
+    <!-- INGREDIENTS -->
+    <div class="ing-section-title">
+      <span class="section-label">Core Ingredients</span>
+      <h2 class="section-title">วัตถุดิบหลัก</h2>
+    </div>
+
+    <div class="ing-grid">
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🌴</span>
+        <h3>Coconut Milk</h3>
+        <p class="ing-th">กะทิสด</p>
+        <p>กะทิสดคือหัวใจของขนมไทย ให้ความมันเงาและกลิ่นหอมที่เป็นเอกลักษณ์ กะทิที่ดีต้องคั้นสดจากมะพร้าวแก่เต็มที่</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">บัวลอย</span>
+          <span class="ing-use-tag">ข้าวเหนียวมะม่วง</span>
+          <span class="ing-use-tag">วุ้นกะทิ</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🍯</span>
+        <h3>Palm Sugar</h3>
+        <p class="ing-th">น้ำตาลโตนด / น้ำตาลปี๊บ</p>
+        <p>น้ำตาลธรรมชาติจากต้นตาลและมะพร้าว ให้ความหวานที่ลึก นุ่มนวล มีกลิ่นหอมเฉพาะตัว ต่างจากน้ำตาลทรายอย่างสิ้นเชิง</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ขนมทุกชนิด</span>
+          <span class="ing-use-tag">น้ำเชื่อม</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🌿</span>
+        <h3>Pandan Leaf</h3>
+        <p class="ing-th">ใบเตย</p>
+        <p>ใบเตยให้ทั้งสีเขียวธรรมชาติและกลิ่นหอมละมุนที่เป็นเอกลักษณ์ของขนมไทย บีบคั้นเอาน้ำสีเขียวหรือมัดใส่ในของหวาน</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ลอดช่อง</span>
+          <span class="ing-use-tag">บัวลอย</span>
+          <span class="ing-use-tag">ขนมชั้น</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🌾</span>
+        <h3>Glutinous Rice Flour</h3>
+        <p class="ing-th">แป้งข้าวเหนียว</p>
+        <p>แป้งที่บดจากข้าวเหนียว ให้เนื้อสัมผัสหนึบนุ่มเป็นเอกลักษณ์ เป็นฐานสำคัญของขนมหลายชนิด</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">บัวลอย</span>
+          <span class="ing-use-tag">ขนมกวย</span>
+          <span class="ing-use-tag">ข้าวเหนียวต่างๆ</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🥚</span>
+        <h3>Duck Egg Yolk</h3>
+        <p class="ing-th">ไข่แดงเป็ด</p>
+        <p>ไข่แดงเป็ดให้สีทองสดใสและรสชาติเข้มข้นกว่าไข่ไก่ เป็นส่วนประกอบหลักของขนมทอง 5 อย่างในราชสำนัก</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ทองหยิบ</span>
+          <span class="ing-use-tag">ฝอยทอง</span>
+          <span class="ing-use-tag">ทองเอก</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🌺</span>
+        <h3>Jasmine Water</h3>
+        <p class="ing-th">น้ำดอกไม้เทศ / น้ำอบไทย</p>
+        <p>น้ำอบกลิ่นดอกไม้ไทย ใช้แต่งกลิ่นหอมให้ขนม โดยเฉพาะขนมในราชสำนัก เพิ่มความซับซ้อนของกลิ่นหอมอย่างละมุน</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ขนมทอง</span>
+          <span class="ing-use-tag">สังขยา</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🟤</span>
+        <h3>Mung Bean</h3>
+        <p class="ing-th">ถั่วเขียว / ถั่วทอง</p>
+        <p>ถั่วต้มนิ่มบดละเอียดเป็นไส้ขนมหวาน ให้โปรตีนและเนื้อสัมผัสที่ดี ใช้ทั้งแบบกวนและอบ</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ขนมเปี๊ยะ</span>
+          <span class="ing-use-tag">ลูกชุบ</span>
+          <span class="ing-use-tag">ขนมต้ม</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🌸</span>
+        <h3>Butterfly Pea</h3>
+        <p class="ing-th">ดอกอัญชัน</p>
+        <p>ดอกไม้สีม่วงครามสดใส ให้สีธรรมชาติสวยงาม ชงเป็นน้ำสีม่วง เมื่อผสมมะนาวจะเปลี่ยนเป็นสีม่วงชมพูอย่างมหัศจรรย์</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ข้าวเหนียวม่วง</span>
+          <span class="ing-use-tag">ขนมชั้น</span>
+        </div>
+      </div>
+
+      <div class="ing-card reveal-item">
+        <span class="ing-icon">🧂</span>
+        <h3>Sea Salt</h3>
+        <p class="ing-th">เกลือทะเล</p>
+        <p>เกลือเป็นความลับสำคัญของขนมไทยหวาน เกลือเล็กน้อยช่วยดึงความหวานออกมาและทำให้รสชาติสมดุลสมบูรณ์แบบ</p>
+        <div class="ing-uses">
+          <span class="ing-use-tag">ขนมทุกชนิด</span>
+          <span class="ing-use-tag">กะทิ</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FLAVOR WHEEL INTERACTIVE -->
+    <div class="flavor-section reveal-item">
+      <span class="section-label">Interactive Flavor Guide</span>
+      <h2>สำรวจรสชาติขนมไทย</h2>
+      <p>กดเลือกรสชาติที่คุณชอบ แล้วค้นพบขนมไทยที่เหมาะกับคุณ</p>
+      <div class="flavor-pills">
+        <button class="flavor-pill" data-flavor="หวาน">🍯 หวาน</button>
+        <button class="flavor-pill" data-flavor="มัน">🌴 มัน</button>
+        <button class="flavor-pill" data-flavor="เค็ม">🧂 เค็มนิด</button>
+        <button class="flavor-pill" data-flavor="หอม">🌺 หอม</button>
+        <button class="flavor-pill" data-flavor="เย็น">❄️ เย็น</button>
+        <button class="flavor-pill" data-flavor="กรอบ">✨ กรอบ</button>
+        <button class="flavor-pill" data-flavor="นุ่ม">☁️ นุ่มหนึบ</button>
+      </div>
+      <div class="flavor-result">
+        <p id="flavorResult" style="opacity:.5;font-style:italic">เลือกรสชาติที่คุณชอบด้านบน...</p>
+      </div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="ing-section-title">
+      <span class="section-label">Pro Tips</span>
+      <h2 class="section-title">เคล็ดลับการใช้วัตถุดิบ</h2>
+    </div>
+    <div class="tips-grid">
+      <div class="tip-card reveal-item">
+        <span class="tip-num">01</span>
+        <div>
+          <h4>คั้นกะทิสดดีที่สุด</h4>
+          <p>กะทิสดที่คั้นเองให้รสชาติและกลิ่นหอมกว่ากะทิกล่องมาก ควรใช้มะพร้าวแก่ขูดผสมน้ำอุ่น แล้วบีบผ่านผ้าขาว</p>
+        </div>
+      </div>
+      <div class="tip-card reveal-item">
+        <span class="tip-num">02</span>
+        <div>
+          <h4>ใบเตยต้องสดเสมอ</h4>
+          <p>ใบเตยสดให้กลิ่นหอมและสีสดกว่าแบบแห้งมาก ควรเลือกใบที่เขียวสดและไม่มีรอยเหลือง</p>
+        </div>
+      </div>
+      <div class="tip-card reveal-item">
+        <span class="tip-num">03</span>
+        <div>
+          <h4>ชั่งแป้งให้แม่นยำ</h4>
+          <p>ขนมไทยต้องการความแม่นยำสูง การชั่งวัตถุดิบให้ถูกต้องคือความแตกต่างระหว่างขนมที่อร่อยกับขนมที่ล้มเหลว</p>
+        </div>
+      </div>
+      <div class="tip-card reveal-item">
+        <span class="tip-num">04</span>
+        <div>
+          <h4>น้ำตาลโตนดอย่าแทน</h4>
+          <p>น้ำตาลโตนดมีกลิ่นหอมเฉพาะตัวที่น้ำตาลทรายทดแทนไม่ได้ ถ้าหาไม่ได้ให้ใช้น้ำตาลมะพร้าวแทน</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">KANOM SIAM</div>
+        <p>แหล่งรวมความรู้เกี่ยวกับขนมไทยแท้</p>
+      </div>
+      <div class="footer-links-group">
+        <h4>สำรวจ</h4>
+        <a href="desserts.html">ขนมไทย</a>
+        <a href="ingredients.html">วัตถุดิบ</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="shops.html">ร้านแนะนำ</a>
+      </div>
+      <div class="footer-links-group">
+        <h4>เพิ่มเติม</h4>
+        <a href="contact.html">ติดต่อ</a>
+        <a href="tel:+66812345678"> 080-030-0670</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Kanom Siam. All Rights Reserved.</p></div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    const flavorMap = {
+      'หวาน': 'คุณน่าจะชอบ "ข้าวเหนียวมะม่วง" หรือ "ทองหยิบ" ที่ให้ความหวานกำลังดี',
+      'มัน': 'ลอง "วุ้นกะทิ" หรือ "ขนมถ้วย" ที่ให้ความมันของกะทิสดเข้มข้น',
+      'เค็ม': '"ขนมถ้วย" และ "ข้าวเหนียวมะม่วง" มีความเค็มนิดๆ จากกะทิที่ทำให้รสชาติสมดุลสมบูรณ์แบบ',
+      'หอม': '"บัวลอย" และ "ลอดช่อง" ที่หอมใบเตยธรรมชาติจะถูกใจคุณมาก',
+      'เย็น': '"ลอดช่อง" กับน้ำแข็งหรือ "วุ้นกะทิ" แช่เย็น คือความสดชื่นที่ดีที่สุดในวันร้อน',
+      'กรอบ': '"ข้าวตัง" ทอดกรอบราดหน้าต่างๆ คือของว่างไทยที่คุณตามหา',
+      'นุ่ม': '"บัวลอย" และ "ขนมชั้น" ให้เนื้อสัมผัสนุ่มหนึบที่เป็นเอกลักษณ์ของขนมไทย'
+    };
+    document.querySelectorAll('.flavor-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.flavor-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const r = document.getElementById('flavorResult');
+        r.style.opacity = '1';
+        r.textContent = flavorMap[pill.dataset.flavor];
+      });
+    });
+  </script>
+</body>
+</html>
